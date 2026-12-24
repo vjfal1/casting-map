@@ -52,5 +52,71 @@ function selectRegion(){goMap(document.getElementById('region').value)}
 function layer(which){document.getElementById('street').classList.toggle('active',which==='street');document.getElementById('sat').classList.toggle('active',which==='sat');if(which==='street'){map.removeLayer(satLayer);streetLayer.addTo(map)}else{map.removeLayer(streetLayer);satLayer.addTo(map)}}
 function locate(){if(!navigator.geolocation){alert('이 브라우저는 위치 기능을 지원하지 않습니다.');return}navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],14);L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('내 현재 위치').openPopup()},()=>alert('위치 권한을 허용하거나 GPS 상태를 확인해주세요.'))}
 function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='mapview'&&map)setTimeout(()=>map.invalidateSize(),100)}
-window.addEventListener('load',initMap);
+
+const WEATHER_API = 'https://casting-map-api.emfjdclfr.workers.dev/weather?nx=60&ny=127';
+
+async function loadWeather() {
+  const windEl = document.getElementById('wind');
+  const tempEl = document.getElementById('temp');
+
+  windEl.textContent = '날씨 불러오는 중...';
+  tempEl.textContent = '날씨 불러오는 중...';
+
+  try {
+    const response = await fetch(WEATHER_API);
+    if (!response.ok) throw new Error('서버 응답 오류');
+
+    const data = await response.json();
+    if (!data.success || !Array.isArray(data.items)) {
+      throw new Error('날씨 데이터 형식 오류');
+    }
+
+    const items = data.items;
+    const tempItem = items.find(x => x.category === 'TMP');
+
+    if (!tempItem) throw new Error('기온 데이터 없음');
+
+    const sameTime = items.filter(x =>
+      x.fcstDate === tempItem.fcstDate &&
+      x.fcstTime === tempItem.fcstTime
+    );
+
+    const u = sameTime.find(x => x.category === 'UUU');
+    const v = sameTime.find(x => x.category === 'VVV');
+
+    tempEl.textContent =
+      `${tempItem.fcstValue}℃ · ${tempItem.fcstTime.slice(0,2)}시`;
+
+    if (u && v) {
+      const east = Number(u.fcstValue);
+      const north = Number(v.fcstValue);
+      const speed = Math.sqrt(east * east + north * north);
+      const direction = (
+        Math.atan2(-east, -north) * 180 / Math.PI + 360
+      ) % 360;
+
+      const directions = [
+        '북','북북동','북동','동북동',
+        '동','동남동','남동','남남동',
+        '남','남남서','남서','서남서',
+        '서','서북서','북서','북북서'
+      ];
+
+      const dir = directions[Math.round(direction / 22.5) % 16];
+
+      windEl.textContent =
+        `${dir}풍 · ${speed.toFixed(1)}m/s`;
+    } else {
+      windEl.textContent = '풍향·풍속 자료 없음';
+    }
+
+  } catch (error) {
+    tempEl.textContent = '날씨 연결 오류';
+    windEl.textContent = '날씨 연결 오류';
+  }
+
+ window.addEventListener('load',()=>{
+  initMap();
+  loadWeather();
+});
 </script></body></html>
