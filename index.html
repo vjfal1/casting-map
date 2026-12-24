@@ -56,29 +56,19 @@ function layer(which){document.getElementById('street').classList.toggle('active
 function locate(){if(!navigator.geolocation){alert('이 브라우저는 위치 기능을 지원하지 않습니다.');return}navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],14);L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('내 현재 위치').openPopup()},()=>alert('위치 권한을 허용하거나 GPS 상태를 확인해주세요.'))}
 function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='mapview'&&map)setTimeout(()=>map.invalidateSize(),100)}
 
+
 const WEATHER_API = 'https://casting-map-api.emfjdclfr.workers.dev/weather?nx=60&ny=127';
 
 async function loadWeather() {
   const windEl = document.getElementById('wind');
   const tempEl = document.getElementById('airTemp');
 
-    } catch (error) {
-    tempEl.textContent = '날씨 연결 오류';
-    windEl.textContent = '날씨 연결 오류';
-  }
-}
-
-window.addEventListener('load',()=>{
-  initMap();
-  loadWeather();
-});
-  
-
   try {
     const response = await fetch(WEATHER_API);
     if (!response.ok) throw new Error('서버 응답 오류');
 
     const data = await response.json();
+
     if (!data.success || !Array.isArray(data.items)) {
       throw new Error('날씨 데이터 형식 오류');
     }
@@ -126,8 +116,11 @@ window.addEventListener('load',()=>{
     tempEl.textContent = '날씨 연결 오류';
     windEl.textContent = '날씨 연결 오류';
   }
-window.addEventListener('load',()=>{
+}
+
+window.addEventListener('load', () => {
   initMap();
   loadWeather();
 });
+
 </script></body></html>
