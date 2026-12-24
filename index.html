@@ -62,8 +62,17 @@ async function loadWeather() {
   const windEl = document.getElementById('wind');
   const tempEl = document.getElementById('airTemp');
 
-  windEl.textContent = '날씨 불러오는 중...';
-  tempEl.textContent = '날씨 불러오는 중...';
+    } catch (error) {
+    tempEl.textContent = '날씨 연결 오류';
+    windEl.textContent = '날씨 연결 오류';
+  }
+}
+
+window.addEventListener('load',()=>{
+  initMap();
+  loadWeather();
+});
+  
 
   try {
     const response = await fetch(WEATHER_API);
