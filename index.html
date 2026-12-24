@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091629"><title>CASTING MAP</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#091629;--p:#10243c;--p2:#172f4c;--blue:#36b9f5;--yellow:#f6c943;--muted:#9db2c9;--white:#f4f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{padding:17px;border-bottom:1px solid #203750;display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:900;letter-spacing:1.3px}.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:0;font-weight:500}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}.view{display:none}.view.active{display:block}.card{background:var(--p);border:1px solid #203b58;border-radius:15px;padding:15px;margin-bottom:12px}h2{font-size:16px;margin:0 0 12px}.muted,.note{color:var(--muted);font-size:12px;line-height:1.55}
+select,input,textarea{background:#193956;color:white;border:1px solid #31506d;border-radius:9px;padding:10px;font:inherit;max-width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:var(--p2);padding:12px;border-radius:10px}.metric span{font-size:11px;color:var(--muted)}.metric b{display:block;font-size:13px;margin-top:5px}
+#map{height:360px;border-radius:12px;overflow:hidden;background:#18364d}.maptools{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap}.btn{border:1px solid #31506d;background:#193956;color:white;border-radius:9px;padding:9px 11px;cursor:pointer}.btn.active{background:var(--blue);color:#061629;font-weight:800}
+.point{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #29415c;gap:8px}.point:last-child{border:0}.point small{display:block;color:var(--muted);margin-top:4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#0b1b2e;border-top:1px solid #29415c;padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:10}nav button{flex:1;max-width:150px;border:0;background:none;color:var(--muted);font-size:11px;padding:4px}nav button b{display:block;font-size:18px;margin-bottom:2px}nav button.active{color:var(--yellow)}
+.status{display:inline-block;background:#253c52;color:#f8d86b;padding:4px 8px;border-radius:20px;font-size:10px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#10243c;color:#fff}.leaflet-popup-content{font-family:system-ui}
+</style></head><body>
+<header><div class="brand">CASTING MAP<small>전국 원투낚시 통합 플랫폼</small></div><span class="status">BETA 0.2</span></header>
+<main>
+<section id="home" class="view active">
+ <div class="card"><h2>출조 지역</h2><select id="region" onchange="selectRegion()"><option value="shinjindo">신진도</option><option value="daecheon">대천항</option><option value="muchangpo">무창포</option><option value="yeongheung">영흥도</option><option value="gungpyeong">궁평항</option></select><p class="muted">지역을 선택하면 지도 중심이 해당 지역으로 이동합니다.</p></div>
+ <div class="card"><h2>바다 환경</h2><div class="grid">
+ <div class="metric"><span>풍향 · 풍속</span><b id="wind">공식 API 키 연결 대기</b></div><div class="metric"><span>파고</span><b id="wave">해양관측 API 연결 대기</b></div>
+ <div class="metric"><span>수온</span><b id="temp">해양관측 API 연결 대기</b></div><div class="metric"><span>조류 · 유속</span><b id="current">조류예보 API 연결 대기</b></div></div>
+ <p class="note">실제 관측값을 아직 수신하지 않은 상태입니다. 임의의 수치를 표시하지 않습니다.</p></div>
+ <div class="card"><h2>물때 · 조위</h2><div class="grid"><div class="metric"><span>만조</span><b>조위 API 연결 대기</b></div><div class="metric"><span>간조</span><b>조위 API 연결 대기</b></div></div></div>
+ <div class="card"><h2>추천 포인트</h2><div class="point"><div><b>신진도 방파제</b><small>충남 태안 · 지도에서 위치 확인</small></div><button class="btn" onclick="goMap('shinjindo')">지도 보기</button></div><div class="point"><div><b>대천항 주변</b><small>충남 보령 · 지도에서 위치 확인</small></div><button class="btn" onclick="goMap('daecheon')">지도 보기</button></div></div>
+</section>
+<section id="mapview" class="view"><div class="card"><h2>원투낚시 포인트 지도</h2>
+ <div class="maptools"><button class="btn active" id="street" onclick="layer('street')">일반지도</button><button class="btn" id="sat" onclick="layer('sat')">위성지도</button><button class="btn" onclick="alert('상세 수심 레이어는 공식 데이터 및 이용 허가 확인 후 추가할 예정입니다.')">수심 정보 제외</button><button class="btn" onclick="locate()">내 위치</button></div>
+ <div id="map"></div><p class="note">지도: OpenStreetMap. 위성 레이어는 Esri World Imagery를 사용하며 서비스 약관·사용량 정책을 준수해야 합니다. 지도 위치는 포인트 안내용이며 현장 접근 가능 여부를 보증하지 않습니다.</p></div>
+ <div class="card"><h2>포인트 목록</h2><div id="pointList"></div></div></section>
+<section id="tide" class="view"><div class="card"><h2>물때 · 조류</h2><p class="muted">국립해양조사원 조위관측 및 조류예보 API 연결 준비</p><div class="grid"><div class="metric"><span>물때</span><b>API 연결 대기</b></div><div class="metric"><span>조위</span><b>API 연결 대기</b></div><div class="metric"><span>유향</span><b>API 연결 대기</b></div><div class="metric"><span>유속</span><b>API 연결 대기</b></div></div></div></section>
+<section id="catch" class="view"><div class="card"><h2>조황 · 조행기</h2><p class="muted">초기 버전에서는 게시판 구조를 준비합니다. 실제 게시물 저장·사진 업로드는 서버와 회원 기능 연결 후 활성화됩니다.</p><input placeholder="조행기 제목" style="width:100%;margin:5px 0"><textarea placeholder="날짜, 포인트, 어종, 채비, 미끼, 조과를 기록해보세요." style="width:100%;min-height:100px;margin:5px 0"></textarea><button class="btn" onclick="alert('게시글 저장 서버가 아직 연결되지 않았습니다.')">작성 기능 준비 중</button></div></section>
+<section id="profile" class="view"><div class="card"><h2>내 정보</h2><p class="muted">회원가입, 즐겨찾기, 나의 조행 기록은 서버 연결 단계에서 구현합니다.</p></div></section>
+</main>
+<nav><button class="active" onclick="show('home',this)"><b>⌂</b>홈</button><button onclick="show('tide',this)"><b>≋</b>물때</button><button onclick="show('mapview',this)"><b>⌖</b>포인트</button><button onclick="show('catch',this)"><b>♧</b>조황</button><button onclick="show('profile',this)"><b>♙</b>내 정보</button></nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const spots=[
+ {id:'shinjindo',name:'신진도 방파제',region:'충남 태안',lat:36.6745,lon:126.1308,desc:'신진도 일대 포인트 예시'},
+ {id:'daecheon',name:'대천항 주변',region:'충남 보령',lat:36.3245,lon:126.5057,desc:'대천항 일대 포인트 예시'},
+ {id:'muchangpo',name:'무창포',region:'충남 보령',lat:36.2448,lon:126.5358,desc:'무창포 일대 포인트 예시'},
+ {id:'yeongheung',name:'영흥도',region:'인천 옹진',lat:37.254,lon:126.48,desc:'영흥도 일대 포인트 예시'},
+ {id:'gungpyeong',name:'궁평항',region:'경기 화성',lat:37.113,lon:126.684,desc:'궁평항 일대 포인트 예시'}
+];
+let map,streetLayer,satLayer,markers=[];
+function initMap(){map=L.map('map').setView([36.6745,126.1308],11);streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});satLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Tiles &copy; Esri'});streetLayer.addTo(map);spots.forEach(s=>{let m=L.marker([s.lat,s.lon]).addTo(map).bindPopup('<b>'+s.name+'</b><br>'+s.region+'<br>'+s.desc);markers.push(m)});renderPoints()}
+function renderPoints(){document.getElementById('pointList').innerHTML=spots.map(s=>`<div class="point"><div><b>${s.name}</b><small>${s.region} · 좌표 기반 지도 표시</small></div><button class="btn" onclick="focusSpot('${s.id}')">이동</button></div>`).join('')}
+function focusSpot(id){let s=spots.find(x=>x.id===id);if(!s)return;show('mapview',document.querySelectorAll('nav button')[2]);map.setView([s.lat,s.lon],14);let i=spots.indexOf(s);markers[i].openPopup()}
+function goMap(id){show('mapview',document.querySelectorAll('nav button')[2]);setTimeout(()=>focusSpot(id),100)}
+function selectRegion(){goMap(document.getElementById('region').value)}
+function layer(which){document.getElementById('street').classList.toggle('active',which==='street');document.getElementById('sat').classList.toggle('active',which==='sat');if(which==='street'){map.removeLayer(satLayer);streetLayer.addTo(map)}else{map.removeLayer(streetLayer);satLayer.addTo(map)}}
+function locate(){if(!navigator.geolocation){alert('이 브라우저는 위치 기능을 지원하지 않습니다.');return}navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],14);L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('내 현재 위치').openPopup()},()=>alert('위치 권한을 허용하거나 GPS 상태를 확인해주세요.'))}
+function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='mapview'&&map)setTimeout(()=>map.invalidateSize(),100)}
+window.addEventListener('load',initMap);
+</script></body></html>
