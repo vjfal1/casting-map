@@ -19,8 +19,11 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;b
 <section id="home" class="view active">
  <div class="card"><h2>출조 지역</h2><select id="region" onchange="selectRegion()"><option value="shinjindo">신진도</option><option value="daecheon">대천항</option><option value="muchangpo">무창포</option><option value="yeongheung">영흥도</option><option value="gungpyeong">궁평항</option></select><p class="muted">지역을 선택하면 지도 중심이 해당 지역으로 이동합니다.</p></div>
  <div class="card"><h2>바다 환경</h2><div class="grid">
- <div class="metric"><span>풍향 · 풍속</span><b id="wind">공식 API 키 연결 대기</b></div><div class="metric"><span>파고</span><b id="wave">해양관측 API 연결 대기</b></div>
- <div class="metric"><span>수온</span><b id="temp">해양관측 API 연결 대기</b></div><div class="metric"><span>조류 · 유속</span><b id="current">조류예보 API 연결 대기</b></div></div>
+ <div class="metric"><span>기온</span><b id="airTemp">기상청 연결 중</b></div>
+<div class="metric"><span>풍향 · 풍속</span><b id="wind">기상청 연결 중</b></div>
+<div class="metric"><span>파고</span><b id="wave">해양관측 API 연결 대기</b></div>
+<div class="metric"><span>수온</span><b id="temp">해양관측 API 연결 대기</b></div>
+<div class="metric"><span>조류 · 유속</span><b id="current">조류예보 API 연결 대기</b></div>
  <p class="note">실제 관측값을 아직 수신하지 않은 상태입니다. 임의의 수치를 표시하지 않습니다.</p></div>
  <div class="card"><h2>물때 · 조위</h2><div class="grid"><div class="metric"><span>만조</span><b>조위 API 연결 대기</b></div><div class="metric"><span>간조</span><b>조위 API 연결 대기</b></div></div></div>
  <div class="card"><h2>추천 포인트</h2><div class="point"><div><b>신진도 방파제</b><small>충남 태안 · 지도에서 위치 확인</small></div><button class="btn" onclick="goMap('shinjindo')">지도 보기</button></div><div class="point"><div><b>대천항 주변</b><small>충남 보령 · 지도에서 위치 확인</small></div><button class="btn" onclick="goMap('daecheon')">지도 보기</button></div></div>
