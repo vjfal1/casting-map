@@ -57,14 +57,27 @@ function locate(){if(!navigator.geolocation){alert('이 브라우저는 위치 �
 function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='mapview'&&map)setTimeout(()=>map.invalidateSize(),100)}
 
 
-const WEATHER_API = 'https://casting-map-api.emfjdclfr.workers.dev/weather?nx=60&ny=127';
+const WEATHER_API = 'https://casting-map-api.emfjdclfr.workers.dev/weather';
 
 async function loadWeather() {
   const windEl = document.getElementById('wind');
   const tempEl = document.getElementById('airTemp');
 
   try {
-    const response = await fetch(WEATHER_API);
+    const regionGrids = {
+  shinjindo: { nx: 45, ny: 107 },
+  daecheon: { nx: 52, ny: 100 },
+  muchangpo: { nx: 52, ny: 98 },
+  yeongheung: { nx: 51, ny: 120 },
+  gungpyeong: { nx: 55, ny: 117 }
+};
+
+const selectedRegion = document.getElementById('region').value;
+const grid = regionGrids[selectedRegion] || regionGrids.shinjindo;
+
+const response = await fetch(
+  `${WEATHER_API}?nx=${grid.nx}&ny=${grid.ny}`
+);
     if (!response.ok) throw new Error('서버 응답 오류');
 
     const data = await response.json();
