@@ -6,54 +6,220 @@
 <meta name="theme-color" content="#091629">
 <title>CASTING MAP</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
-:root{--bg:#091629;--p:#10243c;--p2:#172f4c;--blue:#36b9f5;--yellow:#f6c943;--muted:#9db2c9;--white:#f4f8fc}
+:root{
+--bg:#091629;
+--p:#10243c;
+--p2:#172f4c;
+--blue:#36b9f5;
+--yellow:#f6c943;
+--muted:#9db2c9;
+--white:#f4f8fc;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
-header{padding:17px;border-bottom:1px solid #203750;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:21px;font-weight:900;letter-spacing:1.3px}
-.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:0;font-weight:500}
-main{max-width:760px;margin:auto;padding:14px 12px 90px}
-.view{display:none}.view.active{display:block}
-.card{background:var(--p);border:1px solid #203b58;border-radius:15px;padding:15px;margin-bottom:12px}
+body{
+margin:0;
+background:var(--bg);
+color:var(--white);
+font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif
+}
+header{
+padding:17px;
+border-bottom:1px solid #203750;
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+.brand{
+font-size:21px;
+font-weight:900;
+letter-spacing:1.3px
+}
+.brand small{
+display:block;
+font-size:11px;
+color:var(--muted);
+letter-spacing:0;
+font-weight:500
+}
+main{
+max-width:760px;
+margin:auto;
+padding:14px 12px 90px
+}
+.view{display:none}
+.view.active{display:block}
+.card{
+background:var(--p);
+border:1px solid #203b58;
+border-radius:15px;
+padding:15px;
+margin-bottom:12px
+}
 h2{font-size:16px;margin:0 0 12px}
-.muted,.note{color:var(--muted);font-size:12px;line-height:1.55}
-select,input,textarea{background:#193956;color:white;border:1px solid #31506d;border-radius:9px;padding:10px;font:inherit;max-width:100%}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.metric{background:var(--p2);padding:12px;border-radius:10px;min-width:0}
-.metric span{font-size:11px;color:var(--muted)}
-.metric b{display:block;font-size:13px;margin-top:5px;overflow-wrap:anywhere}
-#map{height:360px;border-radius:12px;overflow:hidden;background:#18364d}
-.maptools{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap}
-.btn{border:1px solid #31506d;background:#193956;color:white;border-radius:9px;padding:9px 11px;cursor:pointer}
-.btn.active{background:var(--blue);color:#061629;font-weight:800}
-.point{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #29415c;gap:8px}
+.muted,.note{
+color:var(--muted);
+font-size:12px;
+line-height:1.55
+}
+select,input,textarea{
+background:#193956;
+color:white;
+border:1px solid #31506d;
+border-radius:9px;
+padding:10px;
+font:inherit;
+max-width:100%
+}
+select{width:100%}
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px
+}
+.metric{
+background:var(--p2);
+padding:12px;
+border-radius:10px;
+min-width:0
+}
+.metric span{
+font-size:11px;
+color:var(--muted)
+}
+.metric b{
+display:block;
+font-size:13px;
+margin-top:5px;
+overflow-wrap:anywhere
+}
+#map{
+height:360px;
+border-radius:12px;
+overflow:hidden;
+background:#18364d
+}
+.maptools{
+display:flex;
+gap:7px;
+margin-bottom:9px;
+flex-wrap:wrap
+}
+.btn{
+border:1px solid #31506d;
+background:#193956;
+color:white;
+border-radius:9px;
+padding:9px 11px;
+cursor:pointer
+}
+.btn.active{
+background:var(--blue);
+color:#061629;
+font-weight:800
+}
+.point{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:11px 0;
+border-bottom:1px solid #29415c;
+gap:8px
+}
 .point:last-child{border:0}
-.point small{display:block;color:var(--muted);margin-top:4px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#0b1b2e;border-top:1px solid #29415c;padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:10}
-nav button{flex:1;max-width:150px;border:0;background:none;color:var(--muted);font-size:11px;padding:4px}
-nav button b{display:block;font-size:18px;margin-bottom:2px}
+.point small{
+display:block;
+color:var(--muted);
+margin-top:4px
+}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+justify-content:center;
+background:#0b1b2e;
+border-top:1px solid #29415c;
+padding:7px 2px calc(7px + env(safe-area-inset-bottom));
+z-index:10
+}
+nav button{
+flex:1;
+max-width:150px;
+border:0;
+background:none;
+color:var(--muted);
+font-size:11px;
+padding:4px
+}
+nav button b{
+display:block;
+font-size:18px;
+margin-bottom:2px
+}
 nav button.active{color:var(--yellow)}
-.status{display:inline-block;background:#253c52;color:#f8d86b;padding:4px 8px;border-radius:20px;font-size:10px}
-.data-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #29415c;font-size:12px}
+.status{
+display:inline-block;
+background:#253c52;
+color:#f8d86b;
+padding:4px 8px;
+border-radius:20px;
+font-size:10px
+}
+.data-row{
+display:flex;
+justify-content:space-between;
+gap:8px;
+padding:9px 0;
+border-bottom:1px solid #29415c;
+font-size:12px
+}
 .data-row:last-child{border:0}
 .data-row strong{color:var(--blue)}
-.bar-row{display:grid;grid-template-columns:42px 1fr 65px;gap:7px;align-items:center;margin:9px 0;font-size:11px}
-.bar-bg{height:9px;background:#29415c;border-radius:10px;overflow:hidden}
-.bar{height:100%;background:var(--blue);border-radius:10px}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#10243c;color:#fff}
+.bar-row{
+display:grid;
+grid-template-columns:42px 1fr 65px;
+gap:7px;
+align-items:center;
+margin:9px 0;
+font-size:11px
+}
+.bar-bg{
+height:9px;
+background:#29415c;
+border-radius:10px;
+overflow:hidden
+}
+.bar{
+height:100%;
+background:var(--blue);
+border-radius:10px
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip{
+background:#10243c;
+color:#fff
+}
 .leaflet-popup-content{font-family:system-ui}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="brand">CASTING MAP<small>전국 원투낚시 통합 플랫폼</small></div>
-<span class="status">BETA 0.3</span>
+<div class="brand">
+CASTING MAP
+<small>전국 원투낚시 통합 플랫폼</small>
+</div>
+<span class="status">BETA 0.4</span>
 </header>
 
 <main>
+
 <section id="home" class="view active">
+
 <div class="card">
 <h2>출조 지역</h2>
 <select id="region" onchange="selectRegion()">
@@ -63,71 +229,130 @@ nav button.active{color:var(--yellow)}
 <option value="yeongheung">영흥도</option>
 <option value="gungpyeong">궁평항</option>
 </select>
-<p class="muted">지역을 선택하면 연결된 관측·예보 자료를 불러옵니다.</p>
+<p class="muted">
+지역을 선택하면 연결된 관측·예보 자료를 불러옵니다.
+</p>
 </div>
 
 <div class="card">
 <h2>바다 환경</h2>
 <div class="grid">
-<div class="metric"><span>기온</span><b id="airTemp">불러오는 중</b></div>
-<div class="metric"><span>풍향 · 풍속</span><b id="wind">불러오는 중</b></div>
-<div class="metric"><span>파고</span><b id="wave">연결 대기</b></div>
-<div class="metric"><span>수온</span><b id="temp">연결 대기</b></div>
-<div class="metric"><span>조류 방향</span><b id="current">연결 대기</b></div>
-<div class="metric"><span>조류 속도</span><b id="currentSpeed">연결 대기</b></div>
+<div class="metric">
+<span>기온</span>
+<b id="airTemp">불러오는 중</b>
 </div>
-<p class="note">관측값과 예보값은 구분하여 표시합니다. 자료가 없는 지역은 임의의 수치를 표시하지 않습니다.</p>
+<div class="metric">
+<span>풍향 · 풍속</span>
+<b id="wind">불러오는 중</b>
+</div>
+<div class="metric">
+<span>파고 · 관측</span>
+<b id="wave">연결 대기</b>
+</div>
+<div class="metric">
+<span>수온 · 관측</span>
+<b id="temp">연결 대기</b>
+</div>
+<div class="metric">
+<span>조류예보 방향</span>
+<b id="current">연결 대기</b>
+</div>
+<div class="metric">
+<span>조류예보 속도 원본값</span>
+<b id="currentSpeed">연결 대기</b>
+</div>
+</div>
+<p class="note">
+날씨는 기상청 예보, 파고·수온은 해양관측부이 관측,
+조류는 국립해양조사원 예보 자료입니다.
+</p>
 </div>
 
 <div class="card">
 <h2>물때 · 조위</h2>
 <div class="grid">
-<div class="metric"><span>만조</span><b>조위 API 연결 대기</b></div>
-<div class="metric"><span>간조</span><b>조위 API 연결 대기</b></div>
+<div class="metric">
+<span>만조</span>
+<b>조위 API 연결 대기</b>
+</div>
+<div class="metric">
+<span>간조</span>
+<b>조위 API 연결 대기</b>
+</div>
 </div>
 </div>
 
 <div class="card">
 <h2>추천 포인트</h2>
 <div class="point">
-<div><b>신진도 방파제</b><small>충남 태안</small></div>
+<div>
+<b>신진도 방파제</b>
+<small>충남 태안</small>
+</div>
 <button class="btn" onclick="goMap('shinjindo')">지도 보기</button>
 </div>
 <div class="point">
-<div><b>대천항 주변</b><small>충남 보령</small></div>
+<div>
+<b>대천항 주변</b>
+<small>충남 보령</small>
+</div>
 <button class="btn" onclick="goMap('daecheon')">지도 보기</button>
 </div>
 </div>
+
 </section>
 
 <section id="mapview" class="view">
+
 <div class="card">
 <h2>원투낚시 포인트 지도</h2>
+
 <div class="maptools">
 <button class="btn active" id="street" onclick="layer('street')">일반지도</button>
 <button class="btn" id="sat" onclick="layer('sat')">위성지도</button>
 <button class="btn" onclick="alert('수심 정보는 공식 데이터 및 이용 허가 확인 후 추가할 예정입니다.')">수심 정보</button>
 <button class="btn" onclick="locate()">내 위치</button>
 </div>
+
 <div id="map"></div>
-<p class="note">지도 위치는 포인트 안내용이며 현장 접근 가능 여부를 보증하지 않습니다.</p>
+
+<p class="note">
+지도 위치는 포인트 안내용이며 현장 접근 가능 여부를 보증하지 않습니다.
+</p>
 </div>
-<div class="card"><h2>포인트 목록</h2><div id="pointList"></div></div>
+
+<div class="card">
+<h2>포인트 목록</h2>
+<div id="pointList"></div>
+</div>
+
 </section>
 
 <section id="tide" class="view">
+
 <div class="card">
 <h2>조류예보 시계열</h2>
 <p class="muted">국립해양조사원 예보 데이터</p>
+
 <div class="metric">
 <span>선택 지역</span>
 <b id="tideRegion">신진도</b>
 </div>
+
 <div class="grid" style="margin-top:8px">
-<div class="metric"><span>예보 방향</span><b id="tideDirection">불러오는 중</b></div>
-<div class="metric"><span>예보 속도 원본값</span><b id="tideSpeed">불러오는 중</b></div>
+<div class="metric">
+<span>예보 방향</span>
+<b id="tideDirection">불러오는 중</b>
 </div>
-<p class="note" id="tideStatus">조류예보 자료를 확인하고 있습니다.</p>
+<div class="metric">
+<span>예보 속도 원본값</span>
+<b id="tideSpeed">불러오는 중</b>
+</div>
+</div>
+
+<p class="note" id="tideStatus">
+조류예보 자료를 확인하고 있습니다.
+</p>
 </div>
 
 <div class="card">
@@ -142,67 +367,145 @@ nav button.active{color:var(--yellow)}
 
 <div class="card">
 <h2>해양관측부이 최신 관측</h2>
+
 <div class="grid">
-<div class="metric"><span>관측 지점</span><b id="buoyName">연결 대기</b></div>
-<div class="metric"><span>관측 시각</span><b id="buoyTime">연결 대기</b></div>
-<div class="metric"><span>파고</span><b id="buoyWave">연결 대기</b></div>
-<div class="metric"><span>수온</span><b id="buoyTemp">연결 대기</b></div>
+<div class="metric">
+<span>관측 지점</span>
+<b id="buoyName">연결 대기</b>
 </div>
-<p class="note" id="buoyStatus">해양관측부이 관측 자료</p>
+<div class="metric">
+<span>관측 시각</span>
+<b id="buoyTime">연결 대기</b>
 </div>
+<div class="metric">
+<span>파고</span>
+<b id="buoyWave">연결 대기</b>
+</div>
+<div class="metric">
+<span>수온</span>
+<b id="buoyTemp">연결 대기</b>
+</div>
+</div>
+
+<p class="note" id="buoyStatus">
+해양관측부이 관측 자료
+</p>
+</div>
+
 </section>
 
 <section id="catch" class="view">
 <div class="card">
 <h2>조황 · 조행기</h2>
-<p class="muted">게시글 저장과 사진 업로드는 서버 연결 후 활성화됩니다.</p>
+<p class="muted">
+게시글 저장과 사진 업로드는 서버 연결 후 활성화됩니다.
+</p>
 <input placeholder="조행기 제목" style="width:100%;margin:5px 0">
-<textarea placeholder="날짜, 포인트, 어종, 채비, 미끼, 조과를 기록해보세요." style="width:100%;min-height:100px;margin:5px 0"></textarea>
-<button class="btn" onclick="alert('게시글 저장 서버가 아직 연결되지 않았습니다.')">작성 기능 준비 중</button>
+<textarea placeholder="날짜, 포인트, 어종, 채비, 미끼, 조과를 기록해보세요."
+style="width:100%;min-height:100px;margin:5px 0"></textarea>
+<button class="btn" onclick="alert('게시글 저장 서버가 아직 연결되지 않았습니다.')">
+작성 기능 준비 중
+</button>
 </div>
 </section>
 
 <section id="profile" class="view">
 <div class="card">
 <h2>내 정보</h2>
-<p class="muted">회원가입, 즐겨찾기, 나의 조행 기록은 서버 연결 단계에서 구현합니다.</p>
+<p class="muted">
+회원가입, 즐겨찾기, 나의 조행 기록은 서버 연결 단계에서 구현합니다.
+</p>
 </div>
 </section>
+
 </main>
 
 <nav>
-<button class="active" onclick="show('home',this)"><b>⌂</b>홈</button>
-<button onclick="show('tide',this)"><b>≋</b>물때</button>
-<button onclick="show('mapview',this)"><b>⌖</b>포인트</button>
-<button onclick="show('catch',this)"><b>♧</b>조황</button>
-<button onclick="show('profile',this)"><b>♙</b>내 정보</button>
+<button class="active" onclick="show('home',this)">
+<b>⌂</b>홈
+</button>
+<button onclick="show('tide',this)">
+<b>≋</b>물때
+</button>
+<button onclick="show('mapview',this)">
+<b>⌖</b>포인트
+</button>
+<button onclick="show('catch',this)">
+<b>♧</b>조황
+</button>
+<button onclick="show('profile',this)">
+<b>♙</b>내 정보
+</button>
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
+
 const API='https://casting-map-api.emfjdclfr.workers.dev';
 
 const spots=[
-{id:'shinjindo',name:'신진도 방파제',region:'충남 태안',lat:36.6745,lon:126.1308,desc:'신진도 일대 포인트 예시'},
-{id:'daecheon',name:'대천항 주변',region:'충남 보령',lat:36.3245,lon:126.5057,desc:'대천항 일대 포인트 예시'},
-{id:'muchangpo',name:'무창포',region:'충남 보령',lat:36.2448,lon:126.5358,desc:'무창포 일대 포인트 예시'},
-{id:'yeongheung',name:'영흥도',region:'인천 옹진',lat:37.254,lon:126.48,desc:'영흥도 일대 포인트 예시'},
-{id:'gungpyeong',name:'궁평항',region:'경기 화성',lat:37.113,lon:126.684,desc:'궁평항 일대 포인트 예시'}
+{
+id:'shinjindo',
+name:'신진도 방파제',
+region:'충남 태안',
+lat:36.6745,
+lon:126.1308,
+desc:'신진도 일대 포인트 예시'
+},
+{
+id:'daecheon',
+name:'대천항 주변',
+region:'충남 보령',
+lat:36.3245,
+lon:126.5057,
+desc:'대천항 일대 포인트 예시'
+},
+{
+id:'muchangpo',
+name:'무창포',
+region:'충남 보령',
+lat:36.2448,
+lon:126.5358,
+desc:'무창포 일대 포인트 예시'
+},
+{
+id:'yeongheung',
+name:'영흥도',
+region:'인천 옹진',
+lat:37.254,
+lon:126.48,
+desc:'영흥도 일대 포인트 예시'
+},
+{
+id:'gungpyeong',
+name:'궁평항',
+region:'경기 화성',
+lat:37.113,
+lon:126.684,
+desc:'궁평항 일대 포인트 예시'
+}
 ];
 
 // 실제 API 응답을 확인한 코드만 등록
 const regionData={
+
 shinjindo:{
-  currentCode:'07TA03',
-  buoyCode:'TW_0082'
+currentCode:'07TA03',
+buoyCode:'TW_0082',
+referenceName:'태안항'
 },
+
 daecheon:{
-  currentCode:'07KS01',
-  buoyCode:'TW_0069'
+currentCode:'07KS01',
+buoyCode:'TW_0069',
+referenceName:'대천해수욕장'
 },
+
 muchangpo:{},
 yeongheung:{},
 gungpyeong:{}
+
 };
 
 const regionGrids={
@@ -213,210 +516,483 @@ yeongheung:{nx:51,ny:120},
 gungpyeong:{nx:55,ny:117}
 };
 
-let map,streetLayer,satLayer,markers=[];
+let map;
+let streetLayer;
+let satLayer;
+let markers=[];
 
 function initMap(){
+
 map=L.map('map').setView([36.6745,126.1308],11);
-streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
-satLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Tiles &copy; Esri'});
+
+streetLayer=L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19,
+attribution:'&copy; OpenStreetMap contributors'
+}
+);
+
+satLayer=L.tileLayer(
+'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+{
+maxZoom:18,
+attribution:'Tiles &copy; Esri'
+}
+);
+
 streetLayer.addTo(map);
+
 spots.forEach(s=>{
-let m=L.marker([s.lat,s.lon]).addTo(map).bindPopup('<b>'+s.name+'</b><br>'+s.region+'<br>'+s.desc);
+
+let m=L.marker([s.lat,s.lon])
+.addTo(map)
+.bindPopup(
+'<b>'+s.name+'</b><br>'+
+s.region+'<br>'+
+s.desc
+);
+
 markers.push(m);
+
 });
+
 renderPoints();
+
 }
 
 function renderPoints(){
-document.getElementById('pointList').innerHTML=spots.map(s=>
-`<div class="point"><div><b>${s.name}</b><small>${s.region} · 좌표 기반 지도 표시</small></div><button class="btn" onclick="focusSpot('${s.id}')">이동</button></div>`
+
+document.getElementById('pointList').innerHTML=
+spots.map(s=>
+`<div class="point">
+<div>
+<b>${s.name}</b>
+<small>${s.region} · 좌표 기반 지도 표시</small>
+</div>
+<button class="btn" onclick="focusSpot('${s.id}')">이동</button>
+</div>`
 ).join('');
+
 }
 
 function focusSpot(id){
+
 let s=spots.find(x=>x.id===id);
 if(!s)return;
+
 show('mapview',document.querySelectorAll('nav button')[2]);
+
 map.setView([s.lat,s.lon],14);
+
 markers[spots.indexOf(s)].openPopup();
+
 }
 
 function goMap(id){
+
 show('mapview',document.querySelectorAll('nav button')[2]);
+
 setTimeout(()=>focusSpot(id),100);
+
 }
 
 function selectRegion(){
+
 const id=document.getElementById('region').value;
-goMap(id);
+
 loadAll();
+
 }
 
 function layer(which){
-document.getElementById('street').classList.toggle('active',which==='street');
-document.getElementById('sat').classList.toggle('active',which==='sat');
-if(which==='street'){map.removeLayer(satLayer);streetLayer.addTo(map)}
-else{map.removeLayer(streetLayer);satLayer.addTo(map)}
+
+document.getElementById('street')
+.classList.toggle('active',which==='street');
+
+document.getElementById('sat')
+.classList.toggle('active',which==='sat');
+
+if(which==='street'){
+
+if(map.hasLayer(satLayer))map.removeLayer(satLayer);
+streetLayer.addTo(map);
+
+}else{
+
+if(map.hasLayer(streetLayer))map.removeLayer(streetLayer);
+satLayer.addTo(map);
+
+}
+
 }
 
 function locate(){
-if(!navigator.geolocation){alert('이 브라우저는 위치 기능을 지원하지 않습니다.');return}
+
+if(!navigator.geolocation){
+alert('이 브라우저는 위치 기능을 지원하지 않습니다.');
+return;
+}
+
 navigator.geolocation.getCurrentPosition(p=>{
+
 map.setView([p.coords.latitude,p.coords.longitude],14);
-L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('내 현재 위치').openPopup();
+
+L.marker([p.coords.latitude,p.coords.longitude])
+.addTo(map)
+.bindPopup('내 현재 위치')
+.openPopup();
+
 },()=>alert('위치 권한을 허용하거나 GPS 상태를 확인해주세요.'));
+
 }
 
 function show(id,btn){
-document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+
+document.querySelectorAll('.view')
+.forEach(x=>x.classList.remove('active'));
+
 document.getElementById(id).classList.add('active');
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+
+document.querySelectorAll('nav button')
+.forEach(x=>x.classList.remove('active'));
+
 if(btn)btn.classList.add('active');
-if(id==='mapview'&&map)setTimeout(()=>map.invalidateSize(),100);
+
+if(id==='mapview'&&map){
+setTimeout(()=>map.invalidateSize(),100);
+}
+
+}
+
+function setText(id,value){
+
+document.getElementById(id).textContent=value;
+
 }
 
 async function loadWeather(){
+
 const tempEl=document.getElementById('airTemp');
 const windEl=document.getElementById('wind');
+
 try{
+
 const id=document.getElementById('region').value;
 const grid=regionGrids[id]||regionGrids.shinjindo;
-const response=await fetch(`${API}/weather?nx=${grid.nx}&ny=${grid.ny}`);
+
+const response=await fetch(
+`${API}/weather?nx=${grid.nx}&ny=${grid.ny}`
+);
+
 if(!response.ok)throw new Error('서버 응답 오류');
+
 const data=await response.json();
-if(!data.success||!Array.isArray(data.items))throw new Error('날씨 데이터 형식 오류');
+
+if(!data.success||!Array.isArray(data.items)){
+throw new Error('날씨 데이터 형식 오류');
+}
+
 const items=data.items;
+
 const tempItem=items.find(x=>x.category==='TMP');
+
 if(!tempItem)throw new Error('기온 데이터 없음');
-const sameTime=items.filter(x=>x.fcstDate===tempItem.fcstDate&&x.fcstTime===tempItem.fcstTime);
+
+const sameTime=items.filter(x=>
+x.fcstDate===tempItem.fcstDate&&
+x.fcstTime===tempItem.fcstTime
+);
+
 const u=sameTime.find(x=>x.category==='UUU');
 const v=sameTime.find(x=>x.category==='VVV');
-tempEl.textContent=`${tempItem.fcstValue}℃ · ${tempItem.fcstTime.slice(0,2)}시`;
+
+tempEl.textContent=
+`${tempItem.fcstValue}℃ · ${tempItem.fcstTime.slice(0,2)}시`;
+
 if(u&&v){
-const east=Number(u.fcstValue),north=Number(v.fcstValue);
+
+const east=Number(u.fcstValue);
+const north=Number(v.fcstValue);
+
 const speed=Math.sqrt(east*east+north*north);
-const direction=(Math.atan2(-east,-north)*180/Math.PI+360)%360;
-const directions=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
-windEl.textContent=`${directions[Math.round(direction/22.5)%16]}풍 · ${speed.toFixed(1)}m/s`;
-}else windEl.textContent='풍향·풍속 자료 없음';
+
+const direction=
+(Math.atan2(-east,-north)*180/Math.PI+360)%360;
+
+const directions=[
+'북','북북동','북동','동북동',
+'동','동남동','남동','남남동',
+'남','남남서','남서','서남서',
+'서','서북서','북서','북북서'
+];
+
+windEl.textContent=
+`${directions[Math.round(direction/22.5)%16]}풍 · ${speed.toFixed(1)}m/s`;
+
+}else{
+
+windEl.textContent='풍향·풍속 자료 없음';
+
+}
+
 }catch(e){
+
 tempEl.textContent='날씨 연결 오류';
 windEl.textContent='날씨 연결 오류';
+
 }
+
 }
 
 async function loadCurrent(){
+
 const id=document.getElementById('region').value;
 const config=regionData[id];
+
 const directionEl=document.getElementById('current');
 const speedEl=document.getElementById('currentSpeed');
-const tideRegion=document.getElementById('tideRegion');
+
 const tideDirection=document.getElementById('tideDirection');
 const tideSpeed=document.getElementById('tideSpeed');
+
 const tideStatus=document.getElementById('tideStatus');
 const list=document.getElementById('currentList');
 const chart=document.getElementById('currentChart');
 
-tideRegion.textContent=document.getElementById('region').selectedOptions[0].text;
+setText(
+'tideRegion',
+document.getElementById('region').selectedOptions[0].text
+);
 
 if(!config.currentCode){
+
 directionEl.textContent='연결 대기';
 speedEl.textContent='연결 대기';
+
 tideDirection.textContent='연결 대기';
 tideSpeed.textContent='연결 대기';
-tideStatus.textContent='이 지역의 조류예보 지점 코드는 아직 확인되지 않았습니다.';
+
+tideStatus.textContent=
+'이 지역의 조류예보 지점 코드는 아직 확인되지 않았습니다.';
+
 list.textContent='확인된 예보지점 코드가 없습니다.';
 chart.textContent='예보 데이터 대기 중';
+
 return;
+
 }
 
-try{
-const response=await fetch(`${API}/current?obsCode=${encodeURIComponent(config.currentCode)}`);
-if(!response.ok)throw new Error('조류예보 서버 응답 오류');
-const data=await response.json();
-if(!data.success||!Array.isArray(data.items))throw new Error(data.message||'조류예보 데이터 오류');
+directionEl.textContent='불러오는 중';
+speedEl.textContent='불러오는 중';
 
-const items=data.items.slice().sort((a,b)=>a.predcDt.localeCompare(b.predcDt));
+try{
+
+const response=await fetch(
+`${API}/current?obsCode=${encodeURIComponent(config.currentCode)}`
+);
+
+if(!response.ok){
+throw new Error('조류예보 서버 응답 오류');
+}
+
+const data=await response.json();
+
+if(!data.success||!Array.isArray(data.items)){
+throw new Error(data.message||'조류예보 데이터 오류');
+}
+
+const items=data.items
+.filter(x=>x.predcDt)
+.slice()
+.sort((a,b)=>a.predcDt.localeCompare(b.predcDt));
+
 if(!items.length)throw new Error('예보 데이터 없음');
 
 const now=new Date();
-const nowText=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':00';
-const upcoming=items.find(x=>x.predcDt>=nowText)||items[0];
+
+const nowText=
+now.getFullYear()+'-'+
+String(now.getMonth()+1).padStart(2,'0')+'-'+
+String(now.getDate()).padStart(2,'0')+' '+
+String(now.getHours()).padStart(2,'0')+':00';
+
+const upcoming=
+items.find(x=>x.predcDt>=nowText)||
+items[items.length-1];
 
 directionEl.textContent=upcoming.crdir||'자료 없음';
-speedEl.textContent=upcoming.crsp??'자료 없음';
+
+speedEl.textContent=
+upcoming.crsp==null?'자료 없음':upcoming.crsp;
+
 tideDirection.textContent=upcoming.crdir||'자료 없음';
-tideSpeed.textContent=upcoming.crsp??'자료 없음';
-tideStatus.textContent=`${data.items.length}개 예보 수신 · ${items[0].predcDt} ~ ${items[items.length-1].predcDt}`;
+
+tideSpeed.textContent=
+upcoming.crsp==null?'자료 없음':upcoming.crsp;
+
+tideStatus.textContent=
+`${upcoming.obsvtrNm||'예보 지점'} · ${items.length}개 예보 수신 · ${items[0].predcDt} ~ ${items[items.length-1].predcDt}`;
 
 list.innerHTML=items.map(x=>
-`<div class="data-row"><span>${x.predcDt}</span><strong>${x.crdir||'-'} · ${x.crsp??'-'}</strong></div>`
+`<div class="data-row">
+<span>${x.predcDt}</span>
+<strong>${x.crdir||'-'} · ${x.crsp??'자료 없음'}</strong>
+</div>`
 ).join('');
 
-const max=Math.max(...items.map(x=>Number(x.crsp)||0),1);
+const values=items
+.map(x=>Number(x.crsp))
+.filter(x=>Number.isFinite(x));
+
+const max=Math.max(...values,1);
+
 chart.innerHTML=items.map(x=>{
-const value=Number(x.crsp)||0;
+
+const value=Number(x.crsp);
+const valid=Number.isFinite(value);
 const hour=x.predcDt.slice(11,16);
-return `<div class="bar-row"><span>${hour}</span><div class="bar-bg"><div class="bar" style="width:${value/max*100}%"></div></div><strong>${value}</strong></div>`;
+
+return `
+<div class="bar-row">
+<span>${hour}</span>
+<div class="bar-bg">
+<div class="bar" style="width:${valid?value/max*100:0}%"></div>
+</div>
+<strong>${valid?value:'자료 없음'}</strong>
+</div>
+`;
+
 }).join('');
 
 }catch(e){
+
 directionEl.textContent='예보 수신 오류';
 speedEl.textContent='확인 필요';
+
 tideDirection.textContent='수신 오류';
 tideSpeed.textContent='확인 필요';
+
 tideStatus.textContent=e.message;
+
 list.textContent='조류예보 데이터를 불러오지 못했습니다.';
 chart.textContent='예보 데이터 없음';
+
 }
+
 }
 
 async function loadBuoy(){
+
 const id=document.getElementById('region').value;
 const config=regionData[id];
+
 const waveEl=document.getElementById('wave');
 const tempEl=document.getElementById('temp');
 
+const nameEl=document.getElementById('buoyName');
+const timeEl=document.getElementById('buoyTime');
+const buoyWaveEl=document.getElementById('buoyWave');
+const buoyTempEl=document.getElementById('buoyTemp');
+const statusEl=document.getElementById('buoyStatus');
+
 if(!config.buoyCode){
+
 waveEl.textContent='연결 대기';
 tempEl.textContent='연결 대기';
-document.getElementById('buoyName').textContent='연결 대기';
-document.getElementById('buoyTime').textContent='연결 대기';
-document.getElementById('buoyWave').textContent='연결 대기';
-document.getElementById('buoyTemp').textContent='연결 대기';
-document.getElementById('buoyStatus').textContent='이 지역의 관측소 코드는 아직 확인되지 않았습니다.';
+
+nameEl.textContent='연결 대기';
+timeEl.textContent='연결 대기';
+buoyWaveEl.textContent='연결 대기';
+buoyTempEl.textContent='연결 대기';
+
+statusEl.textContent=
+'이 지역의 관측소 코드는 아직 확인되지 않았습니다.';
+
 return;
+
 }
+
+waveEl.textContent='불러오는 중';
+tempEl.textContent='불러오는 중';
 
 try{
-const response=await fetch(`${API}/buoy?obsCode=${encodeURIComponent(config.buoyCode)}`);
-if(!response.ok)throw new Error('부이 서버 응답 오류');
-const data=await response.json();
-if(!data.success||!Array.isArray(data.items)||!data.items.length)throw new Error(data.message||'관측 데이터 없음');
 
-const x=data.items[0];
-waveEl.textContent=x.wvhgt==null?'자료 없음':`${x.wvhgt}m`;
-tempEl.textContent=x.wtem==null?'자료 없음':`${x.wtem}℃`;
-document.getElementById('buoyName').textContent=x.obsvtrNm||'자료 없음';
-document.getElementById('buoyTime').textContent=x.obsrvnDt||'자료 없음';
-document.getElementById('buoyWave').textContent=x.wvhgt==null?'자료 없음':`${x.wvhgt}m`;
-document.getElementById('buoyTemp').textContent=x.wtem==null?'자료 없음':`${x.wtem}℃`;
-document.getElementById('buoyStatus').textContent='최신 관측자료 수신 성공';
+const response=await fetch(
+`${API}/buoy?obsCode=${encodeURIComponent(config.buoyCode)}`
+);
+
+if(!response.ok){
+throw new Error('부이 서버 응답 오류');
+}
+
+const data=await response.json();
+
+if(!data.success||!Array.isArray(data.items)||!data.items.length){
+throw new Error(data.message||'관측 데이터 없음');
+}
+
+// 관측 시각 기준으로 가장 최근 자료 선택
+const validItems=data.items
+.filter(x=>x.obsrvnDt)
+.slice()
+.sort((a,b)=>b.obsrvnDt.localeCompare(a.obsrvnDt));
+
+if(!validItems.length){
+throw new Error('유효한 관측 시각이 없습니다.');
+}
+
+const x=validItems[0];
+
+const wave=x.wvhgt==null?'자료 없음':`${x.wvhgt}m`;
+const temp=x.wtem==null?'자료 없음':`${x.wtem}℃`;
+
+waveEl.textContent=wave;
+tempEl.textContent=temp;
+
+nameEl.textContent=x.obsvtrNm||'자료 없음';
+timeEl.textContent=x.obsrvnDt||'자료 없음';
+
+buoyWaveEl.textContent=wave;
+buoyTempEl.textContent=temp;
+
+statusEl.textContent=
+`인근 해역 참고 관측 · ${config.referenceName||x.obsvtrNm} · 최신 관측자료 수신 성공`;
+
 }catch(e){
+
 waveEl.textContent='관측 수신 오류';
 tempEl.textContent='관측 수신 오류';
-document.getElementById('buoyStatus').textContent=e.message;
+
+nameEl.textContent='수신 오류';
+timeEl.textContent='확인 필요';
+buoyWaveEl.textContent='확인 필요';
+buoyTempEl.textContent='확인 필요';
+
+statusEl.textContent=e.message;
+
 }
+
 }
 
 async function loadAll(){
-await Promise.all([loadWeather(),loadCurrent(),loadBuoy()]);
+
+await Promise.all([
+loadWeather(),
+loadCurrent(),
+loadBuoy()
+]);
+
 }
 
 window.addEventListener('load',()=>{
+
 initMap();
 loadAll();
+
 });
+
 </script>
+
 </body>
 </html>
